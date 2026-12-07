@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketMate AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f1ff;color:#292044}
+header{background:linear-gradient(120deg,#673ab7,#a77bdf);color:white;padding:25px 18px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+main{max-width:850px;margin:20px auto;padding:0 14px}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:16px;box-shadow:0 4px 16px #33205c12}
+h2{font-size:19px;margin-top:0;color:#6537a5}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9cbea;border-radius:9px;margin:7px 0 12px;font-size:15px}
+button{background:#7544b8;color:white;border:0;border-radius:9px;padding:12px 16px;font-size:15px;cursor:pointer}
+button:hover{background:#512b8d}
+.result{background:#f4edff;padding:14px;border-radius:10px;min-height:55px;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f2eaff;padding:14px;border-radius:12px;text-align:center}
+.stat strong{font-size:22px;display:block;color:#7142ad}
+small{color:#75658a}
+footer{text-align:center;padding:20px;color:#76668a}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ MarketMate AI</h1>
+<p>Smart Marketing Assistant for Small Businesses</p>
+</header>
+<main>
+<section class="card">
+<h2>📊 Business Dashboard</h2>
+<p>Welcome! Your simple marketing workspace.</p>
+<div class="stats">
+<div class="stat"><strong>24</strong><small>Demo Reach</small></div>
+<div class="stat"><strong>12</strong><small>Products</small></div>
+<div class="stat"><strong>08</strong><small>Campaign Ideas</small></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🏪 Business Profile</h2>
+<input id="business" placeholder="Business name">
+<input id="type" placeholder="Business type (e.g. Bakery)">
+<button onclick="saveBusiness()">Save Profile</button>
+<p id="saved"></p>
+</section>
+
+<section class="card">
+<h2>📦 Product Details</h2>
+<input id="product" placeholder="Enter product name">
+<input id="price" placeholder="Enter price (₹)">
+<button onclick="saveProduct()">Add Product</button>
+<div id="products" class="result">Your products will appear here.</div>
+</section>
+
+<section class="card">
+<h2>✨ AI Marketing Caption Generator</h2>
+<input id="item" placeholder="What are you promoting?">
+<select id="language">
+<option value="English">English</option>
+<option value="Kannada">Kannada</option>
+<option value="Hindi">Hindi</option>
+</select>
+<select id="tone">
+<option>Creative</option>
+<option>Professional</option>
+<option>Friendly</option>
+</select>
+<button onclick="generate()">Generate Caption</button>
+<div id="caption" class="result">Your marketing caption will appear here.</div>
+<button onclick="copyCaption()">Copy Caption</button>
+<small>Demo mode: captions use built-in templates, not a live AI model.</small>
+</section>
+
+<section class="card">
+<h2>📢 Campaign Ideas</h2>
+<button onclick="campaign()">Suggest Campaign</button>
+<div id="ideas" class="result">Tap to get a campaign idea.</div>
+</section>
+
+<section class="card">
+<h2>🎉 Festival Marketing</h2>
+<select id="festival">
+<option>Diwali</option><option>Ugadi</option>
+<option>Christmas</option><option>New Year</option>
+<option>Independence Day</option>
+</select>
+<button onclick="festivalIdea()">Get Festival Idea</button>
+<div id="festivalResult" class="result"></div>
+</section>
+</main>
+<footer>MarketMate AI · Smart Ideas. Better Marketing.</footer>
+
+<script>
+let list=JSON.parse(localStorage.getItem("mmProducts")||"[]");
+function saveBusiness(){
+localStorage.setItem("mmBusiness",JSON.stringify({
+name:document.getElementById("business").value,
+type:document.getElementById("type").value
+}));
+document.getElementById("saved").textContent="Profile saved successfully!";
+}
+function saveProduct(){
+let p=document.getElementById("product").value;
+let price=document.getElementById("price").value;
+if(!p){alert("Enter a product name");return;}
+list.push(p+" — ₹"+(price||"Not specified"));
+localStorage.setItem("mmProducts",JSON.stringify(list));
+document.getElementById("products").textContent=list.join("\n");
+document.getElementById("product").value="";
+document.getElementById("price").value="";
+}
+function generate(){
+let item=document.getElementById("item").value||"our latest product";
+let lang=document.getElementById("language").value;
+let tone=document.getElementById("tone").value;
+let captions={
+English:["Discover something special! Try "+item+" today. Message us to know more! ✨","Good products deserve great attention! Explore "+item+" today. 💜"],
+Hindi:["कुछ खास खोजिए! आज ही "+item+" आज़माएँ। अधिक जानकारी के लिए संपर्क करें! ✨"],
+Kannada:["ವಿಶೇಷವಾದದ್ದನ್ನು ಕಂಡುಕೊಳ್ಳಿ! ಇಂದು "+item+" ಪ್ರಯತ್ನಿಸಿ. ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗಾಗಿ ಸಂಪರ್ಕಿಸಿ! ✨"]
+};
+let options=captions[lang]||captions.English;
+document.getElementById("caption").textContent=options[Math.floor(Math.random()*options.length)]+"\n\nTone: "+tone;
+}
+function copyCaption(){
+let t=document.getElementById("caption").textContent;
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("Caption copied!"));}
+else alert(t);
+}
+let ideas=["Launch a weekend special offer and share it on WhatsApp.","Create a customer referral reward campaign.","Post a product showcase with a limited-time discount.","Ask customers to share reviews and photos."];
+function campaign(){
+document.getElementById("ideas").textContent=ideas[Math.floor(Math.random()*ideas.length)];
+}
+function festivalIdea(){
+let f=document.getElementById("festival").value;
+document.getElementById("festivalResult").textContent="Create a special "+f+" offer, design a festive product poster, and share it with customers through WhatsApp and Instagram.";
+}
+if(list.length)document.getElementById("products").textContent=list.join("\n");
+</script>
+</body>
+  </html>
+  
